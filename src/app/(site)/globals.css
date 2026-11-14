@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
+/* Mid-90s look: Windows 95 chrome on the Windows 95 clouds. */
 @theme {
-  --color-paper: #fbf6ea;
-  --color-ink: #1b1a17;
-  --color-muted: #6b6558;
-  --font-display: var(--font-bangers), "Impact", sans-serif;
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-win: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+
+  /* Windows 95 palette */
+  --color-win-face: #c0c0c0;
+  --color-win-field: #e4e4e4;
+  --color-win-light: #dfdfdf;
+  --color-win-shadow: #808080;
+  --color-win-dark: #0a0a0a;
+  --color-win-navy: #000080;
+  --color-win-tooltip: #ffffe1;
 
   /* Homepage title sprites: 37 frames × 30ms (see src/components/TitleLetters.tsx). */
   --animate-title-frames: title-frames 1110ms steps(37) infinite;
@@ -16,39 +22,103 @@
   }
 }
 
-body {
-  /* Sky blue sampled from the clouds image, shown until it loads. */
-  background-color: #a0c5e3;
-  color: var(--color-ink);
-}
-
-/* Clouds stretched to fill the viewport. A fixed layer rather than
-   background-attachment: fixed, which iOS Safari ignores. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: url("/windows95_clouds.webp") center / 100% 100% no-repeat;
-}
-
-/* The chunky panel look shared by every button/card. */
-@utility panel {
-  border: 3px solid var(--color-ink);
-  border-radius: 14px;
-  box-shadow: 5px 5px 0 var(--color-ink);
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-@utility panel-hover {
-  &:hover,
-  &:focus-visible {
-    transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0 var(--color-ink);
-    outline: none;
+/* In a layer so Tailwind utilities can still override these. */
+@layer base {
+  body {
+    /* Sky blue sampled from the clouds image, shown until it loads. */
+    background-color: #a0c5e3;
+    color: black;
+    font-family: var(--font-win);
   }
-  &:active {
-    transform: translate(3px, 3px);
-    box-shadow: 2px 2px 0 var(--color-ink);
+
+  /* Clouds stretched to fill the viewport. A fixed layer rather than
+     background-attachment: fixed, which iOS Safari ignores. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("/windows95_clouds.webp") center / 100% 100% no-repeat;
+  }
+
+  ::selection {
+    background-color: var(--color-win-navy);
+    color: white;
+  }
+
+  /* Win95's dotted focus rectangle. */
+  :focus-visible {
+    outline: 1px dotted black;
+    outline-offset: 2px;
+  }
+
+  /* Win95 scrollbars (Chrome, Edge, Safari; Firefox keeps its own). */
+  ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+  ::-webkit-scrollbar-track {
+    /* 1px white/grey checkerboard */
+    background: repeating-conic-gradient(var(--color-win-face) 0 25%, white 0 50%) 0 0 / 2px 2px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-win-face);
+    box-shadow:
+      inset -1px -1px var(--color-win-dark),
+      inset 1px 1px var(--color-win-light),
+      inset -2px -2px var(--color-win-shadow),
+      inset 2px 2px white;
+  }
+  ::-webkit-scrollbar-corner {
+    background-color: var(--color-win-face);
+  }
+}
+
+/* Windows 95 bevels: square corners, two-pixel light/dark edges. */
+@utility win95-raised {
+  box-shadow:
+    inset -1px -1px var(--color-win-dark),
+    inset 1px 1px white,
+    inset -2px -2px var(--color-win-shadow),
+    inset 2px 2px var(--color-win-light);
+}
+
+@utility win95-sunken {
+  box-shadow:
+    inset -1px -1px white,
+    inset 1px 1px var(--color-win-shadow),
+    inset -2px -2px var(--color-win-light),
+    inset 2px 2px var(--color-win-dark);
+}
+
+/* One-pixel sunken edge, for status-bar fields and the taskbar clock. */
+@utility win95-field-thin {
+  box-shadow:
+    inset -1px -1px white,
+    inset 1px 1px var(--color-win-shadow);
+}
+
+/* Grey push button: raised, pressed in while clicked, greyed-out when disabled. */
+@utility win95-button {
+  background-color: var(--color-win-face);
+  color: black;
+  box-shadow:
+    inset -1px -1px var(--color-win-dark),
+    inset 1px 1px white,
+    inset -2px -2px var(--color-win-shadow),
+    inset 2px 2px var(--color-win-light);
+  &:active:not(:disabled) {
+    box-shadow:
+      inset -1px -1px white,
+      inset 1px 1px var(--color-win-dark),
+      inset -2px -2px var(--color-win-light),
+      inset 2px 2px var(--color-win-shadow);
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+  &:disabled {
+    color: var(--color-win-shadow);
+    text-shadow: 1px 1px white;
   }
 }

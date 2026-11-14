@@ -1,7 +1,4 @@
+/** Message shown inside an empty Explorer pane. */
 export function EmptyState({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="panel bg-white/70 p-8 text-center text-muted" style={{ boxShadow: "none", borderStyle: "dashed" }}>
-      {children}
-    </div>
-  );
+  return <p className="py-10 text-center">{children}</p>;
 }

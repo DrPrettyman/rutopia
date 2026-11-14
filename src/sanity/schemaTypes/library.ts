@@ -18,13 +18,13 @@ export const library = defineType({
     defineField({
       name: "icon",
       type: "image",
-      description: "Optional picture shown on the homepage button.",
+      description: "Optional picture shown on the homepage. Without one, a coloured folder is shown.",
       options: { hotspot: true },
     }),
     defineField({
       name: "colour",
       type: "string",
-      description: "Colour of the homepage button.",
+      description: "Colour of the folder on the homepage (used when the library has no icon).",
       initialValue: "red",
       options: {
         layout: "radio",

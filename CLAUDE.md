@@ -16,4 +16,5 @@ npm run dev | npm run build | npm run lint | npm run typecheck
 ## Patterns
 - Next 16: `params` is a Promise; `revalidateTag` takes a second arg.
 - Images via Sanity CDN: `urlFor()` + custom next/image loader (`src/sanity/imageLoader.ts`); reader uses `<img srcset>` via `srcSetFor()`.
-- `panel` / `panel-hover` Tailwind utilities (globals.css) give the comic-panel border + offset shadow.
+- Mid-90s Windows 95 look throughout. Utilities in `(site)/globals.css`: `win95-raised`, `win95-sunken`, `win95-field-thin`, `win95-button`; colours `win-*`; font `font-win` (body default).
+- Building blocks: `Window` + `StatusBar` (`components/Window.tsx`), `ExplorerPane` / `IconGrid` / `ExplorerIcon` / `FolderIcon` (`components/Explorer.tsx`), `Breadcrumbs` (address bar). Taskbar header is `h-10`; `ComicReader` subtracts it.

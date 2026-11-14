@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
-import { PageHeading } from "@/components/PageHeading";
+import { ExplorerIcon, ExplorerPane, IconGrid, objectCount } from "@/components/Explorer";
 import { SanityFillImage } from "@/components/SanityImg";
+import { StatusBar, Window } from "@/components/Window";
 import { sanityFetch } from "@/sanity/lib/client";
 import { libraryPathsQuery, libraryQuery } from "@/sanity/lib/queries";
 import type { LibraryWithSeries } from "@/sanity/lib/types";
@@ -25,38 +25,35 @@ export default async function LibraryPage({ params }: Props) {
   if (!lib) notFound();
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <div className="pt-6">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: lib.title }]} />
-      </div>
-      <PageHeading title={lib.title} description={lib.description} />
-
-      {lib.series.length === 0 ? (
-        <EmptyState>No series in this library yet.</EmptyState>
-      ) : (
-        <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-          {lib.series.map((s, i) => (
-            <li key={s._id}>
-              <Link href={`/${lib.slug}/${s.slug}`} className="group block text-center">
-                <span className="panel panel-hover relative block aspect-square overflow-hidden bg-white">
-                  {s.icon && (
-                    <SanityFillImage
-                      image={s.icon}
-                      alt=""
-                      aspect={1}
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                      priority={i < 4}
-                    />
-                  )}
-                </span>
-                <span className="mt-3 block font-display text-2xl tracking-wide group-hover:text-red-600">
-                  {s.title}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <main className="mx-auto max-w-6xl px-4 py-6 pb-20 sm:px-6 sm:py-10">
+      <Window title={lib.title} closeHref="/" closeLabel="Close (back to Rutopia)">
+        <Breadcrumbs items={[{ label: "Rutopia", href: "/" }, { label: lib.title }]} />
+        {lib.description && <p className="mb-2 px-1">{lib.description}</p>}
+        <ExplorerPane>
+          {lib.series.length === 0 ? (
+            <EmptyState>This library is empty.</EmptyState>
+          ) : (
+            <IconGrid>
+              {lib.series.map((s, i) => (
+                <ExplorerIcon key={s._id} href={`/${lib.slug}/${s.slug}`} label={s.title}>
+                  <span className="relative block aspect-square overflow-hidden">
+                    {s.icon && (
+                      <SanityFillImage
+                        image={s.icon}
+                        alt=""
+                        aspect={1}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        priority={i < 4}
+                      />
+                    )}
+                  </span>
+                </ExplorerIcon>
+              ))}
+            </IconGrid>
+          )}
+        </ExplorerPane>
+        <StatusBar fields={[objectCount(lib.series.length)]} />
+      </Window>
     </main>
   );
 }

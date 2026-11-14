@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import Link from "next/link";
+import { TaskbarClock } from "@/components/TaskbarClock";
 import "./globals.css";
-
-// Self-hosted (SIL OFL fonts from Fontsource) so builds don't depend on Google Fonts.
-const bangers = localFont({ src: "../../fonts/bangers-latin-400-normal.woff2", variable: "--font-bangers" });
-const nunito = localFont({
-  src: "../../fonts/nunito-latin-wght-normal.woff2",
-  weight: "200 1000",
-  variable: "--font-nunito",
-});
 
 export const metadata: Metadata = {
   title: { default: "Rutopia", template: "%s · Rutopia" },
@@ -18,12 +10,20 @@ export const metadata: Metadata = {
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bangers.variable} ${nunito.variable}`}>
-      <body className="min-h-dvh font-sans antialiased">
-        <header className="mx-auto flex max-w-6xl items-center px-4 pt-4 sm:px-6">
-          <Link href="/" className="font-display text-3xl tracking-wide hover:text-red-600">
+    <html lang="en">
+      <body className="min-h-dvh antialiased">
+        {/* Win95-style taskbar. Its height (h-10) is subtracted in ComicReader. */}
+        <header className="win95-raised flex h-10 items-center justify-between bg-win-face px-1.5">
+          <Link href="/" className="win95-button flex h-7 items-center gap-1.5 px-2 font-bold">
+            {/* First frame of the title's "R" computer */}
+            <span
+              aria-hidden
+              className="size-5 bg-[url(/title/R.webp)] bg-no-repeat"
+              style={{ backgroundSize: "3700% 100%" }}
+            />
             Rutopia
           </Link>
+          <TaskbarClock />
         </header>
         {children}
       </body>

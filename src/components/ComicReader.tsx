@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { srcSetFor, urlFor } from "@/sanity/lib/image";
 import type { Comic, ComicPage } from "@/sanity/lib/types";
+import { StatusBar, Window } from "./Window";
 
 // The displayed page is limited by viewport height, so its rendered width is roughly
 // min(viewport width, ~0.75 × viewport height) for a portrait scan.
@@ -68,48 +69,53 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
   const page = pages[index];
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
-      {/* Top bar */}
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-2 sm:px-6">
-        <Link href={seriesHref} className="shrink-0 text-sm text-muted hover:text-ink">
-          ‹ {comic.series.title}
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center font-display text-2xl tracking-wide">
-          {comic.issueNumber != null && <span className="text-red-600">#{comic.issueNumber} </span>}
-          {comic.title}
-        </h1>
-        <span className="shrink-0 text-sm tabular-nums text-muted" aria-live="polite">
-          {index + 1} / {pages.length}
-        </span>
-      </div>
-
-      {/* Stage */}
-      <div
-        className="relative flex min-h-0 flex-1 items-center justify-center px-14 pb-4 sm:px-20"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+    // Fills the viewport below the taskbar (h-10 in the site layout).
+    <div className="flex h-[calc(100dvh-2.5rem)] flex-col p-2 sm:p-4">
+      <Window
+        title={
+          <>
+            {comic.issueNumber != null && `#${comic.issueNumber} `}
+            {comic.title} - {comic.series.title}
+          </>
+        }
+        closeHref={seriesHref}
+        closeLabel={`Close (back to ${comic.series.title})`}
+        className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col"
+        bodyClassName="flex min-h-0 flex-1 flex-col p-1.5 sm:p-2"
       >
-        <PageView key={page._key} page={page} index={index} priority />
-
-        {/* Preload neighbours with identical srcset/sizes so the browser reuses the same files. */}
-        <div hidden aria-hidden>
-          {[index - 1, index + 1].map((i) =>
-            pages[i] ? <PageView key={pages[i]._key} page={pages[i]} index={i} preloadOnly /> : null,
+        {/* Stage */}
+        <div
+          className="win95-sunken relative flex min-h-0 flex-1 items-center justify-center bg-win-shadow px-14 py-3 sm:px-20"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          <PageView key={page._key} page={page} index={index} priority />
+  
+          {/* Preload neighbours with identical srcset/sizes so the browser reuses the same files. */}
+          <div hidden aria-hidden>
+            {[index - 1, index + 1].map((i) =>
+              pages[i] ? <PageView key={pages[i]._key} page={pages[i]} index={i} preloadOnly /> : null,
+            )}
+          </div>
+  
+          <Arrow dir="prev" disabled={index === 0} onClick={() => go(index - 1)} />
+          {index < last ? (
+            <Arrow dir="next" onClick={() => go(index + 1)} />
+          ) : (
+            <Link href={seriesHref} className="win95-button absolute right-2 bottom-3 px-4 py-2 font-bold sm:right-4">
+              The end ›
+            </Link>
           )}
         </div>
-
-        <Arrow dir="prev" disabled={index === 0} onClick={() => go(index - 1)} />
-        {index < last ? (
-          <Arrow dir="next" onClick={() => go(index + 1)} />
-        ) : (
-          <Link
-            href={seriesHref}
-            className="panel panel-hover absolute right-2 bottom-6 bg-yellow-300 px-4 py-2 font-display text-xl tracking-wide sm:right-4"
-          >
-            The end ›
-          </Link>
-        )}
-      </div>
+        <StatusBar
+          fields={[
+            <span key="page" aria-live="polite">
+              Page {index + 1} of {pages.length}
+            </span>,
+            comic.series.title,
+          ]}
+        />
+      </Window>
     </div>
   );
 }
@@ -130,8 +136,7 @@ function PageView({
     return (
       <figure className="flex h-full max-w-full flex-col items-center justify-center">
         <video
-          className="panel max-h-full max-w-full bg-black"
-          style={{ boxShadow: "6px 6px 0 var(--color-ink)" }}
+          className="max-h-full max-w-full border border-black bg-black"
           controls
           playsInline
           preload="metadata"
@@ -139,7 +144,7 @@ function PageView({
         >
           <source src={page.url} type={page.mimeType} />
         </video>
-        {page.caption && <figcaption className="mt-2 text-sm text-muted">{page.caption}</figcaption>}
+        {page.caption && <figcaption className="mt-2 text-sm text-white">{page.caption}</figcaption>}
       </figure>
     );
   }
@@ -163,9 +168,8 @@ function PageView({
       className={
         preloadOnly
           ? undefined
-          : "panel h-auto max-h-full w-auto max-w-full bg-white object-contain select-none"
+          : "h-auto max-h-full w-auto max-w-full border border-black bg-white object-contain select-none"
       }
-      style={preloadOnly ? undefined : { boxShadow: "6px 6px 0 var(--color-ink)" }}
     />
   );
 }
@@ -178,12 +182,18 @@ function Arrow({ dir, disabled, onClick }: { dir: "prev" | "next"; disabled?: bo
       onClick={onClick}
       disabled={disabled}
       aria-label={isPrev ? "Previous page" : "Next page"}
-      className={`panel panel-hover absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white disabled:pointer-events-none disabled:opacity-25 sm:size-14 sm:text-3xl ${
+      className={`win95-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center disabled:pointer-events-none sm:size-14 ${
         isPrev ? "left-2 sm:left-4" : "right-2 sm:right-4"
       }`}
     >
-      <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-7" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-        <path d={isPrev ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+      {/* Solid triangle like Win95's scroll arrows; greyed with a white emboss when disabled. */}
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden
+        className="size-6 sm:size-7 [:disabled>&]:drop-shadow-[1px_1px_0_white]"
+        fill="currentColor"
+      >
+        <path d={isPrev ? "M15 5v14l-7-7z" : "M9 5v14l7-7z"} />
       </svg>
     </button>
   );

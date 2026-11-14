@@ -1,65 +1,68 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
+import { ExplorerIcon, ExplorerPane, FolderIcon, IconGrid, objectCount } from "@/components/Explorer";
 import { SanityFillImage } from "@/components/SanityImg";
 import { TitleLetters } from "@/components/TitleLetters";
+import { StatusBar, Window } from "@/components/Window";
 import { isSanityConfigured } from "@/sanity/env";
 import { sanityFetch } from "@/sanity/lib/client";
 import { librariesQuery } from "@/sanity/lib/queries";
-import type { LibraryColour, LibrarySummary } from "@/sanity/lib/types";
-
-// Full class names so Tailwind picks them up.
-const colourClasses: Record<LibraryColour, string> = {
-  red: "bg-red-500 text-white",
-  blue: "bg-sky-500 text-white",
-  yellow: "bg-yellow-300 text-ink",
-  green: "bg-emerald-500 text-white",
-  purple: "bg-violet-500 text-white",
-  orange: "bg-orange-400 text-ink",
-};
+import type { LibrarySummary } from "@/sanity/lib/types";
 
 export default async function HomePage() {
   const libraries = (await sanityFetch<LibrarySummary[]>(librariesQuery)) ?? [];
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <section className="py-12 text-center sm:py-16">
-        <h1>
-          <span className="sr-only">Rutopia</span>
-          <TitleLetters />
-        </h1>
-        <p className="mt-3 text-lg text-muted">Pick a library to start reading.</p>
+      <section className="pt-8 pb-8 sm:pt-12 sm:pb-10">
+        {/* Win95 window: grey raised frame around a sunken picture area. */}
+        <div className="win95-raised bg-win-face p-1.5">
+          <div className="win95-sunken bg-[url(/retro-background-black-and-white.jpeg)] bg-cover bg-bottom px-3 py-8 sm:px-6 sm:py-12">
+            <h1>
+              <span className="sr-only">Rutopia</span>
+              <TitleLetters />
+            </h1>
+            <p className="win95-sunken mx-auto mt-6 max-w-2xl bg-win-field px-3 py-2 sm:mt-10">
+              Welcome to Rutopia! This is a test message.
+            </p>
+          </div>
+        </div>
       </section>
 
-      {libraries.length === 0 ? (
-        <EmptyState>
-          {isSanityConfigured ? (
-            <>No libraries yet. Add one in the <Link href="/studio" className="underline">Studio</Link>.</>
+      <Window title="Libraries" headingLevel={2}>
+        <ExplorerPane>
+          {libraries.length === 0 ? (
+            <EmptyState>
+              {isSanityConfigured ? (
+                <>No libraries yet. Add one in the <Link href="/studio" className="underline">Studio</Link>.</>
+              ) : (
+                <>Sanity isn&apos;t connected yet. Set NEXT_PUBLIC_SANITY_PROJECT_ID in .env.local.</>
+              )}
+            </EmptyState>
           ) : (
-            <>Sanity isn&apos;t connected yet. Set NEXT_PUBLIC_SANITY_PROJECT_ID in .env.local.</>
+            <IconGrid>
+              {libraries.map((lib, i) => (
+                <ExplorerIcon key={lib._id} href={`/${lib.slug}`} label={lib.title} sublabel={lib.description}>
+                  {lib.icon ? (
+                    <span className="relative block aspect-square overflow-hidden">
+                      <SanityFillImage
+                        image={lib.icon}
+                        alt=""
+                        aspect={1}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        priority={i < 4}
+                      />
+                    </span>
+                  ) : (
+                    <FolderIcon colour={lib.colour} />
+                  )}
+                </ExplorerIcon>
+              ))}
+            </IconGrid>
           )}
-        </EmptyState>
-      ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {libraries.map((lib, i) => (
-            <li key={lib._id}>
-              <Link
-                href={`/${lib.slug}`}
-                className={`panel panel-hover flex h-full min-h-40 items-center gap-4 p-5 ${colourClasses[lib.colour ?? "red"]}`}
-              >
-                {lib.icon && (
-                  <span className="panel relative size-24 shrink-0 overflow-hidden bg-white" style={{ boxShadow: "none" }}>
-                    <SanityFillImage image={lib.icon} alt="" sizes="96px" aspect={1} priority={i < 3} />
-                  </span>
-                )}
-                <span>
-                  <span className="block font-display text-4xl leading-none tracking-wide">{lib.title}</span>
-                  {lib.description && <span className="mt-2 block text-sm opacity-90">{lib.description}</span>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        </ExplorerPane>
+        <StatusBar fields={[objectCount(libraries.length)]} />
+      </Window>
     </main>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
-import { PageHeading } from "@/components/PageHeading";
+import { ExplorerIcon, ExplorerPane, IconGrid, objectCount } from "@/components/Explorer";
 import { SanityFillImage } from "@/components/SanityImg";
+import { StatusBar, Window } from "@/components/Window";
 import { sanityFetch } from "@/sanity/lib/client";
 import { seriesPathsQuery, seriesQuery } from "@/sanity/lib/queries";
 import type { SeriesWithComics } from "@/sanity/lib/types";
@@ -24,52 +24,51 @@ export default async function SeriesPage({ params }: Props) {
   const s = await sanityFetch<SeriesWithComics>(seriesQuery, await params);
   if (!s) notFound();
 
-  const base = `/${s.library.slug}/${s.slug}`;
+  const libraryHref = `/${s.library.slug}`;
+  const base = `${libraryHref}/${s.slug}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <div className="pt-6">
+    <main className="mx-auto max-w-6xl px-4 py-6 pb-20 sm:px-6 sm:py-10">
+      <Window title={s.title} closeHref={libraryHref} closeLabel={`Close (back to ${s.library.title})`}>
         <Breadcrumbs
           items={[
-            { label: "Home", href: "/" },
-            { label: s.library.title, href: `/${s.library.slug}` },
+            { label: "Rutopia", href: "/" },
+            { label: s.library.title, href: libraryHref },
             { label: s.title },
           ]}
         />
-      </div>
-      <PageHeading title={s.title} description={s.description} />
-
-      {s.comics.length === 0 ? (
-        <EmptyState>No comics in this series yet.</EmptyState>
-      ) : (
-        <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-          {s.comics.map((c, i) => (
-            <li key={c._id}>
-              <Link href={`${base}/${c.slug}`} className="group block">
-                <span className="panel panel-hover relative block aspect-[3/4] overflow-hidden bg-white">
-                  {c.cover && (
-                    <SanityFillImage
-                      image={c.cover}
-                      alt=""
-                      aspect={3 / 4}
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                      priority={i < 4}
-                    />
-                  )}
-                  {c.issueNumber != null && (
-                    <span className="panel absolute top-2 left-2 bg-yellow-300 px-2 py-0.5 font-display text-lg" style={{ boxShadow: "2px 2px 0 var(--color-ink)", borderWidth: 2 }}>
-                      #{c.issueNumber}
-                    </span>
-                  )}
-                </span>
-                <span className="mt-3 block font-display text-2xl leading-tight tracking-wide group-hover:text-red-600">
-                  {c.title}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        {s.description && <p className="mb-2 px-1">{s.description}</p>}
+        <ExplorerPane>
+          {s.comics.length === 0 ? (
+            <EmptyState>No comics in this series yet.</EmptyState>
+          ) : (
+            <IconGrid>
+              {s.comics.map((c, i) => (
+                <ExplorerIcon key={c._id} href={`${base}/${c.slug}`} label={c.title}>
+                  <span className="relative block aspect-[3/4] overflow-hidden border border-win-shadow">
+                    {c.cover && (
+                      <SanityFillImage
+                        image={c.cover}
+                        alt=""
+                        aspect={3 / 4}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        priority={i < 4}
+                      />
+                    )}
+                    {c.issueNumber != null && (
+                      // Win95 tooltip yellow
+                      <span className="absolute top-1.5 left-1.5 border border-black bg-win-tooltip px-1.5 text-sm font-bold">
+                        #{c.issueNumber}
+                      </span>
+                    )}
+                  </span>
+                </ExplorerIcon>
+              ))}
+            </IconGrid>
+          )}
+        </ExplorerPane>
+        <StatusBar fields={[objectCount(s.comics.length)]} />
+      </Window>
     </main>
   );
 }

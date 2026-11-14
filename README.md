@@ -38,4 +38,5 @@ URLs: `/{library}/{series}/{comic}?p=3`
 - Images are resized by Sanity's CDN (custom `next/image` loader in `src/sanity/imageLoader.ts`); Vercel image optimisation is bypassed.
 - The reader (`src/components/ComicReader.tsx`) uses plain `<img srcset>` and preloads the previous/next page. Arrow keys and swipe work.
 - Videos are served straight from Sanity's file CDN. Fine for short clips. If they get long or numerous, look at the Sanity Mux plugin for proper streaming.
-- Fonts (Bangers, Nunito; SIL OFL) are self-hosted in `src/fonts`.
+- Look: Windows 95 chrome on the Win95 clouds. Text uses the system Tahoma/Verdana stack, so there are no web fonts to load.
+- Homepage title: `public/title/*.webp` sprite strips built from `public/ComputerGifs` by `python3 scripts/build-title-sprites.py`.
