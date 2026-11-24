@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
-/* Mid-90s look: Windows 95 chrome on the Windows 95 clouds. */
+/* Late-90s look: Mac OS 9 "Platinum" chrome on the Windows 95 clouds. */
 @theme {
-  --font-win: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+  /* --font-chicagoflf is set on <html> by next/font in layout.tsx. */
+  --font-chicago: var(--font-chicagoflf), Charcoal, Chicago, sans-serif;
+  --font-geneva: Geneva, Verdana, "Helvetica Neue", Arial, sans-serif;
 
-  /* Windows 95 palette */
-  --color-win-face: #c0c0c0;
-  --color-win-field: #e4e4e4;
-  --color-win-light: #dfdfdf;
-  --color-win-shadow: #808080;
-  --color-win-dark: #0a0a0a;
-  --color-win-navy: #000080;
-  --color-win-tooltip: #ffffe1;
+  /* Platinum palette */
+  --color-mac-platinum: #cccccc; /* window frames */
+  --color-mac-face: #dddddd; /* menu bar, buttons, info bars */
+  --color-mac-panel: #eeeeee;
+  --color-mac-shadow: #888888;
+  --color-mac-dark: #555555;
+  --color-mac-accent: #333399; /* menu and icon highlight */
+  --color-mac-selection: #ccccff;
+  --color-mac-balloon: #ffffcc; /* Balloon Help */
+  --color-mac-link: #000099;
+  --color-mac-red: #cc0000;
+
+  /* Height of the menu bar (h-menubar); ComicReader subtracts it. */
+  --spacing-menubar: 1.75rem;
 
   /* Homepage title sprites: 37 frames × 30ms (see src/components/TitleLetters.tsx). */
   --animate-title-frames: title-frames 1110ms steps(37) infinite;
@@ -28,7 +36,7 @@
     /* Sky blue sampled from the clouds image, shown until it loads. */
     background-color: #a0c5e3;
     color: black;
-    font-family: var(--font-win);
+    font-family: var(--font-geneva);
   }
 
   /* Clouds stretched to fill the viewport. A fixed layer rather than
@@ -42,83 +50,119 @@
   }
 
   ::selection {
-    background-color: var(--color-win-navy);
-    color: white;
+    background-color: var(--color-mac-selection);
+    color: black;
   }
 
-  /* Win95's dotted focus rectangle. */
+  /* Mac OS 9 keyboard-focus ring. */
   :focus-visible {
-    outline: 1px dotted black;
-    outline-offset: 2px;
+    outline: 2px solid var(--color-mac-accent);
+    outline-offset: 1px;
   }
 
-  /* Win95 scrollbars (Chrome, Edge, Safari; Firefox keeps its own). */
+  /* Platinum scrollbars (Chrome, Edge, Safari; Firefox keeps its own). */
   ::-webkit-scrollbar {
     width: 16px;
     height: 16px;
   }
   ::-webkit-scrollbar-track {
-    /* 1px white/grey checkerboard */
-    background: repeating-conic-gradient(var(--color-win-face) 0 25%, white 0 50%) 0 0 / 2px 2px;
+    background: repeating-linear-gradient(135deg, var(--color-mac-face) 0 1px, var(--color-mac-panel) 1px 2px);
+    border: 1px solid var(--color-mac-shadow);
   }
   ::-webkit-scrollbar-thumb {
-    background-color: var(--color-win-face);
+    background: var(--color-mac-platinum);
+    border: 1px solid var(--color-mac-dark);
     box-shadow:
-      inset -1px -1px var(--color-win-dark),
-      inset 1px 1px var(--color-win-light),
-      inset -2px -2px var(--color-win-shadow),
-      inset 2px 2px white;
+      inset 1px 1px white,
+      inset -1px -1px #999;
   }
   ::-webkit-scrollbar-corner {
-    background-color: var(--color-win-face);
+    background: var(--color-mac-platinum);
   }
 }
 
-/* Windows 95 bevels: square corners, two-pixel light/dark edges. */
-@utility win95-raised {
+/* A Platinum window frame: black outline, white/grey bevel, small drop shadow. */
+@utility mac-window {
+  background-color: var(--color-mac-platinum);
+  border: 1px solid black;
   box-shadow:
-    inset -1px -1px var(--color-win-dark),
+    1px 1px black,
     inset 1px 1px white,
-    inset -2px -2px var(--color-win-shadow),
-    inset 2px 2px var(--color-win-light);
+    inset -1px -1px var(--color-mac-shadow);
 }
 
-@utility win95-sunken {
+/* An alert/modal dialog: no title bar, a thick frame with an etched inner line. */
+@utility mac-dialog {
+  background-color: var(--color-mac-face);
+  border: 1px solid black;
   box-shadow:
-    inset -1px -1px white,
-    inset 1px 1px var(--color-win-shadow),
-    inset -2px -2px var(--color-win-light),
-    inset 2px 2px var(--color-win-dark);
-}
-
-/* One-pixel sunken edge, for status-bar fields and the taskbar clock. */
-@utility win95-field-thin {
-  box-shadow:
-    inset -1px -1px white,
-    inset 1px 1px var(--color-win-shadow);
-}
-
-/* Grey push button: raised, pressed in while clicked, greyed-out when disabled. */
-@utility win95-button {
-  background-color: var(--color-win-face);
-  color: black;
-  box-shadow:
-    inset -1px -1px var(--color-win-dark),
+    1px 1px black,
     inset 1px 1px white,
-    inset -2px -2px var(--color-win-shadow),
-    inset 2px 2px var(--color-win-light);
-  &:active:not(:disabled) {
+    inset -1px -1px var(--color-mac-shadow),
+    inset 0 0 0 5px var(--color-mac-platinum),
+    inset 0 0 0 6px var(--color-mac-shadow);
+}
+
+/* Inset well for text and pictures (edit fields, list boxes). */
+@utility mac-inset {
+  border: 1px solid var(--color-mac-dark);
+  box-shadow:
+    inset 1px 1px var(--color-mac-shadow),
+    1px 1px white;
+}
+
+/* Close / zoom / collapse box in a window's title bar. The pale ring cuts it out of the stripes. */
+@utility mac-titlebox {
+  position: relative;
+  flex-shrink: 0;
+  border: 1px solid var(--color-mac-dark);
+  background: linear-gradient(135deg, white, #aaaaaa);
+  box-shadow:
+    0 0 0 1px var(--color-mac-panel),
+    inset -1px -1px #999;
+  &:active {
+    background: var(--color-mac-shadow);
     box-shadow:
-      inset -1px -1px white,
-      inset 1px 1px var(--color-win-dark),
-      inset -2px -2px var(--color-win-light),
-      inset 2px 2px var(--color-win-shadow);
+      0 0 0 1px var(--color-mac-panel),
+      inset 1px 1px var(--color-mac-dark);
   }
-  &:focus-visible {
-    outline-offset: -4px;
+}
+
+/* The horizontal pinstripes either side of an active window's title. */
+@utility mac-stripes {
+  background: repeating-linear-gradient(to bottom, white 0 1px, var(--color-mac-shadow) 1px 2px);
+}
+
+/* Platinum push button: rounded, pressed in while clicked, greyed out when disabled. */
+@utility mac-button {
+  background-color: var(--color-mac-face);
+  color: black;
+  font-family: var(--font-chicago);
+  border: 1px solid black;
+  border-radius: 4px;
+  box-shadow:
+    inset 1px 1px white,
+    inset -1px -1px var(--color-mac-shadow);
+  &:active:not(:disabled) {
+    background-color: var(--color-mac-shadow);
+    box-shadow:
+      inset 1px 1px var(--color-mac-dark),
+      inset -1px -1px var(--color-mac-panel);
   }
   &:disabled {
-    color: var(--color-win-shadow);
-    text-shadow: 1px 1px white;
+    color: var(--color-mac-shadow);
+    border-color: var(--color-mac-shadow);
+    box-shadow:
+      inset 1px 1px white,
+      inset -1px -1px #bbbbbb;
+  }
+}
+
+/* The default button in a dialog (the one Return presses): a thick black ring around it. */
+@utility mac-button-default {
+  outline: 3px solid black;
+  outline-offset: 1px;
+  &:focus-visible {
+    outline-color: var(--color-mac-accent);
   }
 }

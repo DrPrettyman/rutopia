@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
-import { ExplorerIcon, ExplorerPane, IconGrid, objectCount } from "@/components/Explorer";
+import { FinderIcon, FinderPane, IconGrid, itemCount } from "@/components/Finder";
 import { SanityFillImage } from "@/components/SanityImg";
 import { StatusBar, Window } from "@/components/Window";
 import { sanityFetch } from "@/sanity/lib/client";
@@ -38,14 +38,14 @@ export default async function SeriesPage({ params }: Props) {
           ]}
         />
         {s.description && <p className="mb-2 px-1">{s.description}</p>}
-        <ExplorerPane>
+        <FinderPane>
           {s.comics.length === 0 ? (
             <EmptyState>No comics in this series yet.</EmptyState>
           ) : (
             <IconGrid>
               {s.comics.map((c, i) => (
-                <ExplorerIcon key={c._id} href={`${base}/${c.slug}`} label={c.title}>
-                  <span className="relative block aspect-[3/4] overflow-hidden border border-win-shadow">
+                <FinderIcon key={c._id} href={`${base}/${c.slug}`} label={c.title}>
+                  <span className="relative block aspect-[3/4] overflow-hidden border border-mac-shadow">
                     {c.cover && (
                       <SanityFillImage
                         image={c.cover}
@@ -56,18 +56,18 @@ export default async function SeriesPage({ params }: Props) {
                       />
                     )}
                     {c.issueNumber != null && (
-                      // Win95 tooltip yellow
-                      <span className="absolute top-1.5 left-1.5 border border-black bg-win-tooltip px-1.5 text-sm font-bold">
+                      // Balloon Help yellow
+                      <span className="absolute top-1.5 left-1.5 rounded-sm border border-black bg-mac-balloon px-1.5 font-chicago text-sm">
                         #{c.issueNumber}
                       </span>
                     )}
                   </span>
-                </ExplorerIcon>
+                </FinderIcon>
               ))}
             </IconGrid>
           )}
-        </ExplorerPane>
-        <StatusBar fields={[objectCount(s.comics.length)]} />
+        </FinderPane>
+        <StatusBar fields={[itemCount(s.comics.length)]} />
       </Window>
     </main>
   );

@@ -1,6 +1,6 @@
 import type { StructureResolver } from "sanity/structure";
 
-/** Studio sidebar: Libraries → Series → Comics, plus browsing comics by series. */
+/** Studio sidebar: Libraries → Series → Comics, browsing comics by series, then the bulletin messages. */
 export const structure: StructureResolver = (S) =>
   S.list()
     .title("Rutopia")
@@ -21,4 +21,13 @@ export const structure: StructureResolver = (S) =>
             ),
         ),
       S.documentTypeListItem("comic").title("All comics"),
+      S.divider(),
+      S.listItem()
+        .title("Bulletin")
+        .schemaType("message")
+        .child(
+          S.documentTypeList("message")
+            .title("Bulletin messages")
+            .defaultOrdering([{ field: "date", direction: "desc" }]),
+        ),
     ]);

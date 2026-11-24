@@ -1,36 +1,56 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
-import { ExplorerIcon, ExplorerPane, FolderIcon, IconGrid, objectCount } from "@/components/Explorer";
+import { FinderIcon, FinderPane, FolderIcon, IconGrid, itemCount } from "@/components/Finder";
+import { MessageBox } from "@/components/MessageBox";
 import { SanityFillImage } from "@/components/SanityImg";
 import { TitleLetters } from "@/components/TitleLetters";
 import { StatusBar, Window } from "@/components/Window";
 import { isSanityConfigured } from "@/sanity/env";
 import { sanityFetch } from "@/sanity/lib/client";
-import { librariesQuery } from "@/sanity/lib/queries";
-import type { LibrarySummary } from "@/sanity/lib/types";
+import { homeMessagesQuery, librariesQuery } from "@/sanity/lib/queries";
+import type { HomeMessages, LibrarySummary } from "@/sanity/lib/types";
+
+const MAX_HOME_MESSAGES = 3;
 
 export default async function HomePage() {
-  const libraries = (await sanityFetch<LibrarySummary[]>(librariesQuery)) ?? [];
+  const [librariesResult, home] = await Promise.all([
+    sanityFetch<LibrarySummary[]>(librariesQuery),
+    sanityFetch<HomeMessages>(homeMessagesQuery),
+  ]);
+  const libraries = librariesResult ?? [];
+  // Pinned message in the top slot, then the newest; three at most.
+  const messages = [...(home?.pinned ? [home.pinned] : []), ...(home?.recent ?? [])].slice(0, MAX_HOME_MESSAGES);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
       <section className="pt-8 pb-8 sm:pt-12 sm:pb-10">
-        {/* Win95 window: grey raised frame around a sunken picture area. */}
-        <div className="win95-raised bg-win-face p-1.5">
-          <div className="win95-sunken bg-[url(/retro-background-black-and-white.jpeg)] bg-cover bg-bottom px-3 py-8 sm:px-6 sm:py-12">
+        {/* A title-less Mac OS 9 dialog frame around an inset picture area. */}
+        <div className="mac-dialog p-2.5 sm:p-3">
+          <div className="mac-inset bg-[url(/retro-background-black-and-white.jpeg)] bg-cover bg-bottom px-3 py-8 sm:px-6 sm:py-12">
             <h1>
               <span className="sr-only">Rutopia</span>
               <TitleLetters />
             </h1>
-            <p className="win95-sunken mx-auto mt-6 max-w-2xl bg-win-field px-3 py-2 sm:mt-10">
-              Welcome to Rutopia! This is a test message.
-            </p>
+            {messages.length > 0 && (
+              <div className="mx-auto mt-6 max-w-2xl space-y-3 sm:mt-10">
+                {messages.map((m) => (
+                  <MessageBox key={m._id} message={m} />
+                ))}
+                {(home?.total ?? 0) > messages.length && (
+                  <div className="text-right">
+                    <Link href="/bulletin" className="mac-button inline-block px-4 py-1">
+                      More ›
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       <Window title="Libraries" headingLevel={2}>
-        <ExplorerPane>
+        <FinderPane>
           {libraries.length === 0 ? (
             <EmptyState>
               {isSanityConfigured ? (
@@ -42,7 +62,7 @@ export default async function HomePage() {
           ) : (
             <IconGrid>
               {libraries.map((lib, i) => (
-                <ExplorerIcon key={lib._id} href={`/${lib.slug}`} label={lib.title} sublabel={lib.description}>
+                <FinderIcon key={lib._id} href={`/${lib.slug}`} label={lib.title} sublabel={lib.description}>
                   {lib.icon ? (
                     <span className="relative block aspect-square overflow-hidden">
                       <SanityFillImage
@@ -56,12 +76,12 @@ export default async function HomePage() {
                   ) : (
                     <FolderIcon colour={lib.colour} />
                   )}
-                </ExplorerIcon>
+                </FinderIcon>
               ))}
             </IconGrid>
           )}
-        </ExplorerPane>
-        <StatusBar fields={[objectCount(libraries.length)]} />
+        </FinderPane>
+        <StatusBar fields={[itemCount(libraries.length)]} />
       </Window>
     </main>
   );

@@ -19,6 +19,7 @@ Comic library site: **Home → Library → Series → Comic reader**. Next.js 16
 | `library` | Homepage button (e.g. "Superhero comics") | title, slug, icon, colour, order |
 | `series` | Icon inside a library (e.g. "Jellyman") | title, slug, library →, icon, order |
 | `comic` | One readable comic | title, slug, series →, issueNumber, date, cover (optional; falls back to page 1), **pages** |
+| `message` | Bulletin message on the homepage (newest 3, pinned one first) and `/bulletin` | body, date, urgent, pinned (only one) |
 
 `pages` is an ordered array of **Page (scan)** (image + alt + optional transcript) and **Video** (file + optional poster + caption) items.
 
@@ -30,7 +31,7 @@ URLs: `/{library}/{series}/{comic}?p=3`
 - Env vars: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_REVALIDATE_SECRET`.
 - **Webhook** so new comics appear immediately: sanity.io/manage → API → Webhooks →
   URL `https://<site>/api/revalidate`, dataset `production`, trigger on create/update/delete,
-  filter `_type in ["library", "series", "comic"]`, secret = `SANITY_REVALIDATE_SECRET`, HTTP method POST.
+  filter `_type in ["library", "series", "comic", "message"]`, secret = `SANITY_REVALIDATE_SECRET`, HTTP method POST.
   Without it, pages still refresh within an hour.
 
 ## Notes
@@ -38,5 +39,6 @@ URLs: `/{library}/{series}/{comic}?p=3`
 - Images are resized by Sanity's CDN (custom `next/image` loader in `src/sanity/imageLoader.ts`); Vercel image optimisation is bypassed.
 - The reader (`src/components/ComicReader.tsx`) uses plain `<img srcset>` and preloads the previous/next page. Arrow keys and swipe work.
 - Videos are served straight from Sanity's file CDN. Fine for short clips. If they get long or numerous, look at the Sanity Mux plugin for proper streaming.
-- Look: Windows 95 chrome on the Win95 clouds. Text uses the system Tahoma/Verdana stack, so there are no web fonts to load.
+- Look: Mac OS 9 Platinum chrome on the Windows 95 clouds. Menus, titles and buttons use ChicagoFLF (public domain, `src/app/(site)/fonts/`); body text uses the system Geneva/Verdana stack.
+- OS 9 icons (`public/macos9/`) are NineIcons bitmaps from the Platinum9 project, via the MacOS9 repo; no permissive licence is established for them. Library folder colours: `python3 scripts/build-folder-icons.py`.
 - Homepage title: `public/title/*.webp` sprite strips built from `public/ComputerGifs` by `python3 scripts/build-title-sprites.py`.

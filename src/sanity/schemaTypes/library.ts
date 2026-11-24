@@ -12,7 +12,11 @@ export const library = defineType({
       type: "slug",
       description: "The web address for this library. Click Generate.",
       options: { source: "title", maxLength: 64 },
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.required().custom((slug) =>
+          // These addresses are pages of the site itself.
+          ["bulletin", "studio", "api"].includes(slug?.current ?? "") ? "That address is reserved. Pick another." : true,
+        ),
     }),
     defineField({ name: "description", type: "text", rows: 2 }),
     defineField({

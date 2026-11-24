@@ -61,3 +61,18 @@ export const comicPathsQuery = defineQuery(`
     "library": series->library->slug.current, "series": series->slug.current, "comic": slug.current
   }
 `);
+
+// Bulletin messages. Only one can be pinned (enforced in the Studio).
+const message = `{ _id, body, date, urgent, pinned }`;
+
+/** Homepage: the pinned message, the newest unpinned ones, and the total (for the "More" link). */
+export const homeMessagesQuery = defineQuery(`{
+  "pinned": *[_type == "message" && pinned == true] | order(date desc)[0] ${message},
+  "recent": *[_type == "message" && pinned != true] | order(date desc, _createdAt desc)[0...3] ${message},
+  "total": count(*[_type == "message"])
+}`);
+
+/** Bulletin page: every message, newest first (the page moves the pinned one to the top). */
+export const allMessagesQuery = defineQuery(`
+  *[_type == "message"] | order(date desc, _createdAt desc) ${message}
+`);

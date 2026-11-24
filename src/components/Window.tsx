@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 /**
- * A Windows 95 window: raised grey frame and navy title bar. The title is the
- * page heading; the ✕ button, when given a closeHref, goes back up a level.
+ * A Mac OS 9 Platinum window: grey frame and a pinstriped title bar with the
+ * title centred. The title is the page heading; the close box, when given a
+ * closeHref, goes back up a level. The zoom and collapse boxes are decoration.
  */
 export function Window({
   title,
@@ -10,7 +11,7 @@ export function Window({
   closeLabel = "Close",
   headingLevel = 1,
   className = "",
-  bodyClassName = "p-1.5 sm:p-2",
+  bodyClassName = "",
   children,
 }: {
   title: React.ReactNode;
@@ -23,33 +24,37 @@ export function Window({
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
-    <section className={`win95-raised bg-win-face p-[3px] ${className}`}>
-      <div className="flex h-8 shrink-0 items-center gap-2 bg-win-navy pr-1 pl-2 text-white">
-        <Heading className="min-w-0 flex-1 truncate font-bold sm:text-lg">{title}</Heading>
+    <section className={`mac-window p-1 sm:p-1.5 ${className}`}>
+      <div className="mb-1 flex h-6 shrink-0 items-center gap-1.5 px-0.5 sm:mb-1.5">
         {closeHref && (
-          <Link
-            href={closeHref}
-            aria-label={closeLabel}
-            title={closeLabel}
-            className="win95-button grid h-6 w-7 shrink-0 place-items-center"
-          >
-            <svg viewBox="0 0 8 8" aria-hidden className="size-2.5" shapeRendering="crispEdges">
-              <path d="M1 1l6 6M7 1l-6 6" stroke="currentColor" strokeWidth={1.75} />
-            </svg>
-          </Link>
+          <Link href={closeHref} aria-label={closeLabel} title={closeLabel} className="mac-titlebox size-4" />
         )}
+        <span aria-hidden className="mac-stripes h-3.5 min-w-3 flex-1" />
+        <Heading className="min-w-0 truncate px-1 font-chicago text-[15px] leading-6 sm:text-base">{title}</Heading>
+        <span aria-hidden className="mac-stripes h-3.5 min-w-3 flex-1" />
+        <span aria-hidden className="mac-titlebox size-4">
+          {/* zoom */}
+          <span className="absolute inset-[3px] border border-t-2 border-mac-dark" />
+        </span>
+        <span aria-hidden className="mac-titlebox size-4">
+          {/* collapse (window shade) */}
+          <span className="absolute inset-x-px top-[5px] h-1 border-y border-mac-dark" />
+        </span>
       </div>
       <div className={bodyClassName}>{children}</div>
     </section>
   );
 }
 
-/** Row of sunken status-bar fields along the bottom of a window; the first one stretches. */
+/** Info bar along the bottom of a window: fields separated by thin rules, the first one stretching. */
 export function StatusBar({ fields }: { fields: React.ReactNode[] }) {
   return (
-    <div className="mt-1.5 flex gap-1 text-sm">
+    <div className="mt-1 flex border border-mac-shadow bg-mac-face text-sm sm:mt-1.5">
       {fields.map((field, i) => (
-        <span key={i} className={`win95-field-thin truncate px-2 py-0.5 ${i === 0 ? "flex-1" : ""}`}>
+        <span
+          key={i}
+          className={`truncate px-2 py-0.5 ${i === 0 ? "flex-1" : "border-l border-mac-shadow"}`}
+        >
           {field}
         </span>
       ))}

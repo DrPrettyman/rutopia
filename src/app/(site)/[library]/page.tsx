@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
-import { ExplorerIcon, ExplorerPane, IconGrid, objectCount } from "@/components/Explorer";
+import { FinderIcon, FinderPane, IconGrid, itemCount } from "@/components/Finder";
 import { SanityFillImage } from "@/components/SanityImg";
 import { StatusBar, Window } from "@/components/Window";
 import { sanityFetch } from "@/sanity/lib/client";
@@ -29,13 +29,13 @@ export default async function LibraryPage({ params }: Props) {
       <Window title={lib.title} closeHref="/" closeLabel="Close (back to Rutopia)">
         <Breadcrumbs items={[{ label: "Rutopia", href: "/" }, { label: lib.title }]} />
         {lib.description && <p className="mb-2 px-1">{lib.description}</p>}
-        <ExplorerPane>
+        <FinderPane>
           {lib.series.length === 0 ? (
             <EmptyState>This library is empty.</EmptyState>
           ) : (
             <IconGrid>
               {lib.series.map((s, i) => (
-                <ExplorerIcon key={s._id} href={`/${lib.slug}/${s.slug}`} label={s.title}>
+                <FinderIcon key={s._id} href={`/${lib.slug}/${s.slug}`} label={s.title}>
                   <span className="relative block aspect-square overflow-hidden">
                     {s.icon && (
                       <SanityFillImage
@@ -47,12 +47,12 @@ export default async function LibraryPage({ params }: Props) {
                       />
                     )}
                   </span>
-                </ExplorerIcon>
+                </FinderIcon>
               ))}
             </IconGrid>
           )}
-        </ExplorerPane>
-        <StatusBar fields={[objectCount(lib.series.length)]} />
+        </FinderPane>
+        <StatusBar fields={[itemCount(lib.series.length)]} />
       </Window>
     </main>
   );

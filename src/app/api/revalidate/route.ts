@@ -6,7 +6,7 @@ import { SANITY_TAG } from "@/sanity/lib/client";
 /**
  * Sanity webhook target. In sanity.io/manage → API → Webhooks:
  *   URL: https://<site>/api/revalidate, trigger on create/update/delete,
- *   filter: _type in ["library", "series", "comic"], secret: SANITY_REVALIDATE_SECRET
+ *   filter: _type in ["library", "series", "comic", "message"], secret: SANITY_REVALIDATE_SECRET
  */
 export async function POST(req: NextRequest) {
   try {

@@ -59,3 +59,14 @@ export type Comic = {
   library: { title: string; slug: string };
   pages: ComicPage[];
 };
+
+export type Message = {
+  _id: string;
+  body: string;
+  /** YYYY-MM-DD */
+  date: string;
+  urgent?: boolean;
+  pinned?: boolean;
+};
+
+export type HomeMessages = { pinned: Message | null; recent: Message[]; total: number };

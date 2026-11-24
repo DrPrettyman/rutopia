@@ -69,8 +69,8 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
   const page = pages[index];
 
   return (
-    // Fills the viewport below the taskbar (h-10 in the site layout).
-    <div className="flex h-[calc(100dvh-2.5rem)] flex-col p-2 sm:p-4">
+    // Fills the viewport below the menu bar (h-menubar in the site layout).
+    <div className="flex h-[calc(100dvh-var(--spacing-menubar))] flex-col p-2 sm:p-4">
       <Window
         title={
           <>
@@ -81,11 +81,11 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
         closeHref={seriesHref}
         closeLabel={`Close (back to ${comic.series.title})`}
         className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col"
-        bodyClassName="flex min-h-0 flex-1 flex-col p-1.5 sm:p-2"
+        bodyClassName="flex min-h-0 flex-1 flex-col"
       >
         {/* Stage */}
         <div
-          className="win95-sunken relative flex min-h-0 flex-1 items-center justify-center bg-win-shadow px-14 py-3 sm:px-20"
+          className="relative flex min-h-0 flex-1 items-center justify-center border border-black bg-mac-dark px-14 py-3 sm:px-20"
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
@@ -102,7 +102,7 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
           {index < last ? (
             <Arrow dir="next" onClick={() => go(index + 1)} />
           ) : (
-            <Link href={seriesHref} className="win95-button absolute right-2 bottom-3 px-4 py-2 font-bold sm:right-4">
+            <Link href={seriesHref} className="mac-button absolute right-2 bottom-3 px-4 py-1.5 sm:right-4">
               The end ›
             </Link>
           )}
@@ -182,17 +182,12 @@ function Arrow({ dir, disabled, onClick }: { dir: "prev" | "next"; disabled?: bo
       onClick={onClick}
       disabled={disabled}
       aria-label={isPrev ? "Previous page" : "Next page"}
-      className={`win95-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center disabled:pointer-events-none sm:size-14 ${
+      className={`mac-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center disabled:pointer-events-none sm:size-14 ${
         isPrev ? "left-2 sm:left-4" : "right-2 sm:right-4"
       }`}
     >
-      {/* Solid triangle like Win95's scroll arrows; greyed with a white emboss when disabled. */}
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden
-        className="size-6 sm:size-7 [:disabled>&]:drop-shadow-[1px_1px_0_white]"
-        fill="currentColor"
-      >
+      {/* Solid triangle like Platinum's scroll arrows; greyed out when disabled. */}
+      <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-7" fill="currentColor">
         <path d={isPrev ? "M15 5v14l-7-7z" : "M9 5v14l7-7z"} />
       </svg>
     </button>
