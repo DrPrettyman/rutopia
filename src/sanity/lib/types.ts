@@ -57,6 +57,8 @@ export type Comic = {
   description?: string;
   series: { title: string; slug: string };
   library: { title: string; slug: string };
+  /** All comics in the same series (this one included), in reading order. */
+  seriesComics: { title: string; slug: string }[];
   pages: ComicPage[];
 };
 

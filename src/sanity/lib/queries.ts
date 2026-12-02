@@ -38,6 +38,9 @@ export const comicQuery = defineQuery(`
     _id, title, "slug": slug.current, issueNumber, description,
     "series": series->{title, "slug": slug.current},
     "library": series->library->{title, "slug": slug.current},
+    // Every comic in the series, in the series page's order, so the reader can link to the previous/next one.
+    "seriesComics": *[_type == "comic" && series._ref == ^.series._ref && defined(slug.current)]
+      | order(coalesce(issueNumber, 9999) asc, publishedAt asc, title asc) { title, "slug": slug.current },
     "pages": pages[] {
       _key, _type,
       _type == "comicImage" => { "image": image${image}, alt, transcript },

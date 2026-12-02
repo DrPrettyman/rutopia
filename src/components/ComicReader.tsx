@@ -2,14 +2,20 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { srcSetFor, urlFor } from "@/sanity/lib/image";
 import type { Comic, ComicPage } from "@/sanity/lib/types";
-import { StatusBar, Window } from "./Window";
 
-// The displayed page is limited by viewport height, so its rendered width is roughly
-// min(viewport width, ~0.75 × viewport height) for a portrait scan.
-const SIZES = "min(100vw, 75vh)";
+/** Zoom steps for the bottom bar's zoom buttons (and the +/- keys). */
+const ZOOMS = [1, 1.5, 2, 3, 4];
+
+/** Height taken by the menu bar and the reader's bottom bar (2 × --spacing-menubar), for `sizes`. */
+const BARS = "3.5rem";
+
+type Point = { x: number; y: number };
+const ORIGIN: Point = { x: 0, y: 0 };
+const clampNum = (n: number, max: number) => Math.max(-max, Math.min(max, n));
 
 /**
  * Deep links: /…/comic?p=3 opens on page 3. useSearchParams needs a <Suspense> boundary on a
@@ -22,15 +28,69 @@ export function ComicReader({ comic }: { comic: Comic }) {
   return <ReaderView comic={comic} initialIndex={initialIndex} />;
 }
 
+/**
+ * Full-screen reader: the page fills the space between the menu bar and the bottom bar,
+ * letterboxed in grey. Zoomed in, the page can be dragged to pan.
+ */
 export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex: number }) {
   const pages = comic.pages;
   const last = pages.length - 1;
   const seriesHref = `/${comic.library.slug}/${comic.series.slug}`;
 
-  const [index, setIndex] = useState(initialIndex);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const siblings = comic.seriesComics ?? [];
+  const at = siblings.findIndex((c) => c.slug === comic.slug);
+  const prevComic = at > 0 ? siblings[at - 1] : undefined;
+  const nextComic = at >= 0 ? siblings[at + 1] : undefined;
 
-  const go = useCallback((i: number) => setIndex(Math.max(0, Math.min(last, i))), [last]);
+  const [index, setIndex] = useState(initialIndex);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState<Point>(ORIGIN);
+  const [dragging, setDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; start: Point; pan: Point } | null>(null);
+  const touchStart = useRef<Point | null>(null);
+
+  const page = pages[index];
+  const canZoom = page._type === "comicImage";
+
+  const go = useCallback(
+    (i: number) => {
+      const next = Math.max(0, Math.min(last, i));
+      if (next === index) return;
+      setIndex(next);
+      setZoom(1);
+      setPan(ORIGIN);
+    },
+    [index, last],
+  );
+
+  /** Keeps the zoomed page covering the stage: it can't be dragged past its own edges. */
+  const clampPan = useCallback((p: Point, z: number): Point => {
+    const stage = stageRef.current;
+    const img = stage?.querySelector<HTMLImageElement>("img[data-current]");
+    if (!stage || !img?.naturalWidth) return ORIGIN;
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const aspect = img.naturalWidth / img.naturalHeight;
+    const fitW = Math.min(W, H * aspect);
+    const fitH = fitW / aspect;
+    return {
+      x: clampNum(p.x, Math.max(0, (z * fitW - W) / 2)),
+      y: clampNum(p.y, Math.max(0, (z * fitH - H) / 2)),
+    };
+  }, []);
+
+  /** Zooms about the centre of the screen. */
+  const zoomBy = useCallback(
+    (step: 1 | -1) => {
+      const i = ZOOMS.indexOf(zoom) + step;
+      if (!canZoom || i < 0 || i >= ZOOMS.length) return;
+      const z = ZOOMS[i];
+      setZoom(z);
+      setPan((p) => clampPan({ x: (p.x * z) / zoom, y: (p.y * z) / zoom }, z));
+    },
+    [canZoom, clampPan, zoom],
+  );
 
   // Keep ?p= in sync without adding history entries for every page turn.
   useEffect(() => {
@@ -45,16 +105,47 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
       const t = e.target as HTMLElement | null;
       // Let arrow keys seek inside a focused video or type in inputs.
       if (t && ["VIDEO", "INPUT", "TEXTAREA"].includes(t.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser zoom (⌘+/⌘-) alone
       if (e.key === "ArrowRight") go(index + 1);
       else if (e.key === "ArrowLeft") go(index - 1);
+      else if (e.key === "+" || e.key === "=") zoomBy(1);
+      else if (e.key === "-") zoomBy(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, index]);
+  }, [go, index, zoomBy]);
 
+  // Re-fit the pan when the window changes size.
+  useEffect(() => {
+    const onResize = () => setPan((p) => clampPan(p, zoom));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [clampPan, zoom]);
+
+  // Zoomed in: click (or touch) and drag to pan.
+  const zoomed = zoom > 1;
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (!zoomed || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, start: { x: e.clientX, y: e.clientY }, pan };
+    setDragging(true);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    setPan(clampPan({ x: d.pan.x + e.clientX - d.start.x, y: d.pan.y + e.clientY - d.start.y }, zoom));
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+  };
+
+  // Not zoomed: swipe left/right to turn the page.
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY };
+    touchStart.current = zoomed ? null : { x: t.clientX, y: t.clientY };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touchStart.current;
@@ -66,77 +157,167 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
   };
 
-  const page = pages[index];
-
   return (
     // Fills the viewport below the menu bar (h-menubar in the site layout).
-    <div className="flex h-[calc(100dvh-var(--spacing-menubar))] flex-col p-2 sm:p-4">
-      <Window
-        title={
-          <>
-            {comic.issueNumber != null && `#${comic.issueNumber} `}
-            {comic.title} - {comic.series.title}
-          </>
-        }
-        closeHref={seriesHref}
-        closeLabel={`Close (back to ${comic.series.title})`}
-        className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col"
-        bodyClassName="flex min-h-0 flex-1 flex-col"
+    <div className="flex h-[calc(100dvh-var(--spacing-menubar))] flex-col bg-mac-dark">
+      <MenuBarTitle>
+        <Link href={seriesHref} className="mac-menu-item min-w-0" title={`Back to ${comic.series.title}`}>
+          <span className="truncate">{comic.series.title}</span>
+        </Link>
+      </MenuBarTitle>
+
+      {/* Stage */}
+      <div
+        ref={stageRef}
+        className={`relative min-h-0 flex-1 overflow-hidden ${zoomed ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}
+        style={{ touchAction: zoomed ? "none" : undefined }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
       >
-        {/* Stage */}
-        <div
-          className="relative flex min-h-0 flex-1 items-center justify-center border border-black bg-mac-dark px-14 py-3 sm:px-20"
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          <PageView key={page._key} page={page} index={index} priority />
-  
-          {/* Preload neighbours with identical srcset/sizes so the browser reuses the same files. */}
-          <div hidden aria-hidden>
-            {[index - 1, index + 1].map((i) =>
-              pages[i] ? <PageView key={pages[i]._key} page={pages[i]} index={i} preloadOnly /> : null,
-            )}
-          </div>
-  
-          <Arrow dir="prev" disabled={index === 0} onClick={() => go(index - 1)} />
-          {index < last ? (
-            <Arrow dir="next" onClick={() => go(index + 1)} />
-          ) : (
-            <Link href={seriesHref} className="mac-button absolute right-2 bottom-3 px-4 py-1.5 sm:right-4">
-              The end ›
+        <PageView
+          key={page._key}
+          page={page}
+          index={index}
+          zoom={zoom}
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transition: dragging ? "none" : "transform 150ms ease-out",
+          }}
+        />
+
+        {/* Preload neighbours with identical srcset/sizes so the browser reuses the same files. */}
+        <div hidden aria-hidden>
+          {[index - 1, index + 1].map((i) =>
+            pages[i] ? <PageView key={pages[i]._key} page={pages[i]} index={i} preloadOnly /> : null,
+          )}
+        </div>
+      </div>
+
+      {/* Bottom bar. On wider screens the page controls sit in the true centre. */}
+      <nav
+        aria-label="Comic"
+        className="mac-menubar flex shrink-0 items-stretch px-1.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-2.5"
+      >
+        <div className="flex min-w-0 justify-end">
+          {prevComic && (
+            <Link
+              href={`${seriesHref}/${prevComic.slug}`}
+              className="mac-menu-item min-w-0 gap-2"
+              title={`Previous comic: ${prevComic.title}`}
+              aria-label={`Previous comic: ${prevComic.title}`}
+            >
+              <span className="hidden truncate sm:inline">{prevComic.title}</span>
+              <Triangles dir="prev" count={2} />
             </Link>
           )}
         </div>
-        <StatusBar
-          fields={[
-            <span key="page" aria-live="polite">
-              Page {index + 1} of {pages.length}
-            </span>,
-            comic.series.title,
-          ]}
-        />
-      </Window>
+
+        <div className="flex min-w-0 flex-1 items-stretch">
+          <button
+            type="button"
+            className="mac-menu-item"
+            onClick={() => go(index - 1)}
+            disabled={index === 0}
+            aria-label="Previous page"
+            title="Previous page"
+          >
+            <Triangles dir="prev" count={1} />
+          </button>
+          <h1 className="flex min-w-0 flex-1 items-center justify-center gap-3 px-2 font-normal">
+            <span className="truncate sm:max-w-[36vw]">{comic.title}</span>
+            {pages.length > 1 && (
+              <span className="shrink-0 text-mac-dark tabular-nums" aria-live="polite">
+                <span className="hidden sm:inline">Page </span>
+                {index + 1} of {pages.length}
+              </span>
+            )}
+          </h1>
+          <button
+            type="button"
+            className="mac-menu-item"
+            onClick={() => go(index + 1)}
+            disabled={index === last}
+            aria-label="Next page"
+            title="Next page"
+          >
+            <Triangles dir="next" count={1} />
+          </button>
+        </div>
+
+        <div className="flex min-w-0 items-stretch">
+          {nextComic && (
+            <Link
+              href={`${seriesHref}/${nextComic.slug}`}
+              className="mac-menu-item min-w-0 gap-2"
+              title={`Next comic: ${nextComic.title}`}
+              aria-label={`Next comic: ${nextComic.title}`}
+            >
+              <Triangles dir="next" count={2} />
+              <span className="hidden truncate sm:inline">{nextComic.title}</span>
+            </Link>
+          )}
+          <div className="ml-auto flex shrink-0 items-stretch border-l border-[#aaa] pl-1">
+            <button
+              type="button"
+              className="mac-menu-item px-2"
+              onClick={() => zoomBy(-1)}
+              disabled={!canZoom || zoom === ZOOMS[0]}
+              aria-label="Zoom out"
+              title="Zoom out (−)"
+            >
+              <Magnifier plus={false} />
+            </button>
+            <button
+              type="button"
+              className="mac-menu-item px-2"
+              onClick={() => zoomBy(1)}
+              disabled={!canZoom || zoom === ZOOMS[ZOOMS.length - 1]}
+              aria-label="Zoom in"
+              title="Zoom in (+)"
+            >
+              <Magnifier plus />
+            </button>
+          </div>
+        </div>
+      </nav>
     </div>
   );
+}
+
+/** Renders its children into the centre of the site's menu bar (#menubar-title in the layout). */
+const noSubscribe = () => () => {};
+function MenuBarTitle({ children }: { children: React.ReactNode }) {
+  const slot = useSyncExternalStore(
+    noSubscribe,
+    () => document.getElementById("menubar-title"),
+    () => null,
+  );
+  return slot ? createPortal(children, slot) : null;
 }
 
 function PageView({
   page,
   index,
-  priority,
+  zoom = 1,
+  style,
   preloadOnly,
 }: {
   page: ComicPage;
   index: number;
-  priority?: boolean;
+  zoom?: number;
+  style?: React.CSSProperties;
   preloadOnly?: boolean;
 }) {
   if (page._type === "comicVideo") {
     if (preloadOnly) return null; // don't pull video bytes for pages the reader may never reach
     return (
-      <figure className="flex h-full max-w-full flex-col items-center justify-center">
+      <figure className="flex h-full w-full flex-col items-center justify-center">
         <video
-          className="max-h-full max-w-full border border-black bg-black"
+          className="max-h-full max-w-full bg-black"
           controls
           playsInline
           preload="metadata"
@@ -150,6 +331,10 @@ function PageView({
   }
 
   const dims = page.image.asset.metadata?.dimensions;
+  // The page is fitted to the stage, so its on-screen width is the smaller of the viewport width and
+  // the stage height × the page's aspect ratio; zooming multiplies that.
+  const aspect = dims?.aspectRatio ?? 0.75;
+  const sizes = `calc(${zoom} * min(100vw, (100vh - ${BARS}) * ${aspect.toFixed(4)}))`;
   return (
     // Plain <img>: we want srcset straight from Sanity's CDN and exact control over
     // preloading, which next/image doesn't give us here.
@@ -157,39 +342,43 @@ function PageView({
     <img
       src={urlFor(page.image).width(1280).fit("max").quality(85).url()}
       srcSet={srcSetFor(page.image)}
-      sizes={SIZES}
+      sizes={sizes}
       width={dims?.width}
       height={dims?.height}
       alt={page.alt || `Page ${index + 1}`}
       loading="eager"
-      fetchPriority={priority ? "high" : "low"}
+      fetchPriority={preloadOnly ? "low" : "high"}
       decoding="async"
       draggable={false}
-      className={
-        preloadOnly
-          ? undefined
-          : "h-auto max-h-full w-auto max-w-full border border-black bg-white object-contain select-none"
-      }
+      data-current={preloadOnly ? undefined : ""}
+      style={preloadOnly ? undefined : style}
+      className={preloadOnly ? undefined : "h-full w-full object-contain select-none"}
     />
   );
 }
 
-function Arrow({ dir, disabled, onClick }: { dir: "prev" | "next"; disabled?: boolean; onClick: () => void }) {
-  const isPrev = dir === "prev";
+/** Solid triangles like Platinum's scroll arrows: one for a page, two for a whole comic. */
+function Triangles({ dir, count }: { dir: "prev" | "next"; count: 1 | 2 }) {
+  const d = dir === "prev" ? "M8 1v10L2 6z" : "M2 1v10l6-5z";
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={isPrev ? "Previous page" : "Next page"}
-      className={`mac-button absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center disabled:pointer-events-none sm:size-14 ${
-        isPrev ? "left-2 sm:left-4" : "right-2 sm:right-4"
-      }`}
+    <svg
+      viewBox={`0 0 ${count === 1 ? 10 : 16} 12`}
+      aria-hidden
+      className={`h-3 shrink-0 ${count === 1 ? "w-2.5" : "w-4"}`}
+      fill="currentColor"
     >
-      {/* Solid triangle like Platinum's scroll arrows; greyed out when disabled. */}
-      <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-7" fill="currentColor">
-        <path d={isPrev ? "M15 5v14l-7-7z" : "M9 5v14l7-7z"} />
-      </svg>
-    </button>
+      <path d={d} />
+      {count === 2 && <path d={d} transform="translate(6 0)" />}
+    </svg>
+  );
+}
+
+function Magnifier({ plus }: { plus: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="6.5" cy="6.5" r="4.75" />
+      <path d="M10 10l4.5 4.5" strokeWidth="2.25" />
+      <path d={plus ? "M4 6.5h5M6.5 4v5" : "M4 6.5h5"} />
+    </svg>
   );
 }
