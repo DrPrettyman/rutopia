@@ -161,9 +161,18 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
     // Fills the viewport below the menu bar (h-menubar in the site layout).
     <div className="flex h-[calc(100dvh-var(--spacing-menubar))] flex-col bg-mac-dark">
       <MenuBarTitle>
-        <Link href={seriesHref} className="mac-menu-item min-w-0" title={`Back to ${comic.series.title}`}>
-          <span className="truncate">{comic.series.title}</span>
-        </Link>
+        <span className="flex h-full min-w-0 items-stretch">
+          <Link
+            href={seriesHref}
+            className="mac-menu-item max-w-[60%] min-w-0 pr-0.5"
+            title={`Back to ${comic.series.title}`}
+          >
+            <span className="truncate">{comic.series.title}</span>
+          </Link>
+          <span className="flex min-w-0 items-center pr-2.5">
+            <span className="truncate">: {comic.title}</span>
+          </span>
+        </span>
       </MenuBarTitle>
 
       {/* Stage */}
@@ -281,6 +290,15 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
             >
               <Magnifier plus />
             </button>
+            <a
+              href={downloadUrl(page, `${comic.slug}-page-${index + 1}`)}
+              download
+              className="mac-menu-item px-2"
+              aria-label={`Download page ${index + 1}`}
+              title="Download this page"
+            >
+              <DownloadIcon />
+            </a>
           </div>
         </div>
       </nav>
@@ -369,6 +387,26 @@ function Triangles({ dir, count }: { dir: "prev" | "next"; count: 1 | 2 }) {
     >
       <path d={d} />
       {count === 2 && <path d={d} transform="translate(6 0)" />}
+    </svg>
+  );
+}
+
+/**
+ * The page's original file (full resolution, untouched) from Sanity's CDN. `?dl=` makes the CDN
+ * send it as an attachment, since the `download` attribute is ignored for cross-origin links.
+ */
+function downloadUrl(page: ComicPage, name: string) {
+  const url = page._type === "comicImage" ? page.image.asset.url : page.url;
+  const ext = url.split("?")[0].split(".").pop();
+  return `${url}?dl=${encodeURIComponent(ext ? `${name}.${ext}` : name)}`;
+}
+
+/** Arrow down into a tray. */
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden className="size-4" fill="currentColor">
+      <path d="M7 1h2v7h3l-4 4.5L4 8h3z" />
+      <path d="M1 11h2v3h10v-3h2v5H1z" />
     </svg>
   );
 }
