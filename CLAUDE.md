@@ -12,7 +12,7 @@ npm run dev | npm run build | npm run lint | npm run typecheck
 - `src/sanity/lib/queries.ts` all GROQ; `types.ts` hand-written result types (keep in sync)
 - `src/sanity/lib/client.ts` `sanityFetch()` returns null when Sanity isn't configured; all fetches tagged `sanity`
 - `src/app/api/revalidate/route.ts` Sanity webhook → `revalidateTag("sanity", { expire: 0 })`
-- `src/app/api/visits/route.ts` visitor counter (Upstash Redis REST, `KV_REST_API_URL`/`KV_REST_API_TOKEN`; counts once a day per browser via cookie). `VisitorCounter` sits at the right of the menu bar (every page) and hides itself when unconfigured.
+- `src/app/api/visits/route.ts` visitor counter (Upstash Redis REST, `STORAGE_KV_REST_API_URL`/`STORAGE_KV_REST_API_TOKEN` (Vercel integration prefix STORAGE_); counts once a day per browser via cookie). `VisitorCounter` sits at the right of the menu bar (every page) and hides itself when unconfigured.
 
 ## Patterns
 - Next 16: `params` is a Promise; `revalidateTag` takes a second arg.

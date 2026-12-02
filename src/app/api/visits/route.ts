@@ -8,8 +8,11 @@ import { type NextRequest, NextResponse } from "next/server";
  * POST counts the caller once per COOKIE_MAX_AGE (a cookie marks them as counted),
  * so refreshing or coming back to the homepage doesn't inflate the number.
  */
-const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+// The Vercel integration prefixes these with whatever was chosen when connecting (here STORAGE_).
+const REDIS_URL =
+  process.env.STORAGE_KV_REST_API_URL ?? process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN =
+  process.env.STORAGE_KV_REST_API_TOKEN ?? process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = "rutopia:visitors";
 const COOKIE = "rutopia_visited";
 const COOKIE_MAX_AGE = 60 * 60 * 24; // one day
