@@ -1,5 +1,5 @@
 import type { StructureResolver } from "sanity/structure";
-import { BellIcon } from "@sanity/icons";
+import { BellIcon } from "@sanity/icons/Bell";
 
 /** Studio sidebar: Libraries → Series → Comics, browsing comics by series, then the bulletin messages. */
 export const structure: StructureResolver = (S) =>
