@@ -6,7 +6,10 @@
     "node": "24.x"
   },
   "scripts": {
+    "gifs": "node scripts/build-random-gifs.mjs",
+    "predev": "npm run gifs",
     "dev": "next dev",
+    "prebuild": "npm run gifs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

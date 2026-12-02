@@ -8,8 +8,8 @@ import { isSanityConfigured } from "@/sanity/env";
 import type { LibrarySummary } from "@/sanity/lib/types";
 
 /**
- * The Finder window of every library, shown on the homepage (under the title) and
- * on its own at /libraries, where it is a top-level window with a close box and path.
+ * The Finder window of every library. On its own at /libraries (standalone) it is a
+ * top-level window with a close box and path.
  */
 export function LibrariesWindow({ libraries, standalone = false }: { libraries: LibrarySummary[]; standalone?: boolean }) {
   return (

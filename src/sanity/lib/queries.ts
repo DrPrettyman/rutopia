@@ -52,6 +52,14 @@ export const comicQuery = defineQuery(`
   }
 `);
 
+/** Homepage: every library and series, for the scattered GIF links. */
+export const homeLinksQuery = defineQuery(`{
+  "libraries": *[_type == "library" && defined(slug.current)]{ title, "slug": slug.current },
+  "series": *[_type == "series" && defined(slug.current) && defined(library->slug.current)]{
+    title, "slug": slug.current, "library": library->{title, "slug": slug.current}
+  }
+}`);
+
 // For generateStaticParams
 export const libraryPathsQuery = defineQuery(`*[_type == "library" && defined(slug.current)]{ "library": slug.current }`);
 export const seriesPathsQuery = defineQuery(`

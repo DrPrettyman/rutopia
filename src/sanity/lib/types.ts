@@ -72,3 +72,8 @@ export type Message = {
 };
 
 export type HomeMessages = { pinned: Message | null; recent: Message[]; total: number };
+
+export type HomeLinks = {
+  libraries: { title: string; slug: string }[];
+  series: { title: string; slug: string; library: { title: string; slug: string } }[];
+};
