@@ -33,7 +33,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 style={{ backgroundSize: "3700% 100%" }}
               />
             </Link>
-            <Link href="/" className="mac-menu-item">
+            <Link href="/libraries" className="mac-menu-item">
               Libraries
             </Link>
             <Link href="/bulletin" className="mac-menu-item">

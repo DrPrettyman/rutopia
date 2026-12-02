@@ -33,6 +33,7 @@ export default async function SeriesPage({ params }: Props) {
         <Breadcrumbs
           items={[
             { label: "Rutopia", href: "/" },
+            { label: "Libraries", href: "/libraries" },
             { label: s.library.title, href: libraryHref },
             { label: s.title },
           ]}

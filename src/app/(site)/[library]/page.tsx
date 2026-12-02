@@ -26,8 +26,8 @@ export default async function LibraryPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 pb-20 sm:px-6 sm:py-10">
-      <Window title={lib.title} closeHref="/" closeLabel="Close (back to Rutopia)">
-        <Breadcrumbs items={[{ label: "Rutopia", href: "/" }, { label: lib.title }]} />
+      <Window title={lib.title} closeHref="/libraries" closeLabel="Close (back to Libraries)">
+        <Breadcrumbs items={[{ label: "Rutopia", href: "/" }, { label: "Libraries", href: "/libraries" }, { label: lib.title }]} />
         {lib.description && <p className="mb-2 px-1">{lib.description}</p>}
         <FinderPane>
           {lib.series.length === 0 ? (

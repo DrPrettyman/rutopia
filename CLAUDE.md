@@ -7,7 +7,7 @@ npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Layout
 - `src/app/(site)/` public site (own root layout); `src/app/studio/` Studio (own root layout)
-- Routes: `/` → `/[library]` → `/[library]/[series]` → `/[library]/[series]/[comic]?p=N`; `/bulletin` (all messages). Library slugs `bulletin`/`studio`/`api` are reserved in the schema.
+- Routes: `/` → `/[library]` → `/[library]/[series]` → `/[library]/[series]/[comic]?p=N`; `/libraries` (all libraries, `LibrariesWindow` shared with home); `/bulletin` (all messages). Library slugs `bulletin`/`libraries`/`studio`/`api` are reserved in the schema.
 - `src/sanity/schemaTypes/` library, series, comic (pages[] = comicImage | comicVideo), message (bulletin: body, date, urgent, pinned; one pinned max, validated)
 - `src/sanity/lib/queries.ts` all GROQ; `types.ts` hand-written result types (keep in sync)
 - `src/sanity/lib/client.ts` `sanityFetch()` returns null when Sanity isn't configured; all fetches tagged `sanity`
