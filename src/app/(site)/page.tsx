@@ -4,7 +4,6 @@ import { FinderIcon, FinderPane, FolderIcon, IconGrid, itemCount } from "@/compo
 import { MessageBox } from "@/components/MessageBox";
 import { SanityFillImage } from "@/components/SanityImg";
 import { TitleLetters } from "@/components/TitleLetters";
-import { VisitorCounter } from "@/components/VisitorCounter";
 import { StatusBar, Window } from "@/components/Window";
 import { isSanityConfigured } from "@/sanity/env";
 import { sanityFetch } from "@/sanity/lib/client";
@@ -84,8 +83,6 @@ export default async function HomePage() {
         </FinderPane>
         <StatusBar fields={[itemCount(libraries.length)]} />
       </Window>
-
-      <VisitorCounter />
     </main>
   );
 }

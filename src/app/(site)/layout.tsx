@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Image from "next/image";
 import Link from "next/link";
 import { MenuBarClock } from "@/components/MenuBarClock";
+import { VisitorCounter } from "@/components/VisitorCounter";
 import "./globals.css";
 
 /** Public-domain Chicago lookalike (see fonts/ChicagoFLF-LICENSE.txt), for menus, titles and buttons. */
@@ -43,11 +43,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <div id="menubar-title" className="flex min-w-0 items-center justify-center px-2" />
           <div className="flex items-stretch justify-end">
             <MenuBarClock />
-            {/* The application menu, as the Finder's would be */}
-            <span className="hidden items-center gap-1.5 border-l border-[#aaa] pr-1 pl-2.5 sm:flex">
-              <Image src="/macos9/harddisk-16.png" alt="" width={16} height={16} className="[image-rendering:pixelated]" />
-              Rutopia
-            </span>
+            {/* In the application menu's spot, as the Finder's would be */}
+            <VisitorCounter />
           </div>
         </header>
         {children}
