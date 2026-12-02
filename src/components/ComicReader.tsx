@@ -211,7 +211,18 @@ export function ReaderView({ comic, initialIndex }: { comic: Comic; initialIndex
         aria-label="Comic"
         className="mac-menubar flex shrink-0 items-stretch px-1.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-2.5"
       >
-        <div className="flex min-w-0 justify-end">
+        <div className="flex min-w-0 items-stretch">
+          <div className="mr-auto flex min-w-0 items-stretch border-r border-[#aaa] pr-1">
+            <Link
+              href={seriesHref}
+              className="mac-menu-item min-w-0 gap-1.5"
+              title={`Back to ${comic.series.title}`}
+              aria-label={`Back to ${comic.series.title}`}
+            >
+              <BackArrow />
+              <span className="hidden truncate sm:inline">Back to {comic.series.title}</span>
+            </Link>
+          </div>
           {prevComic && (
             <Link
               href={`${seriesHref}/${prevComic.slug}`}
@@ -399,6 +410,15 @@ function downloadUrl(page: ComicPage, name: string) {
   const url = page._type === "comicImage" ? page.image.asset.url : page.url;
   const ext = url.split("?")[0].split(".").pop();
   return `${url}?dl=${encodeURIComponent(ext ? `${name}.${ext}` : name)}`;
+}
+
+/** Left-pointing arrow for the back button. */
+function BackArrow() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden className="size-4 shrink-0" fill="currentColor">
+      <path d="M1 8l6-6v4h8v4H7v4z" />
+    </svg>
+  );
 }
 
 /** Arrow down into a tray. */
