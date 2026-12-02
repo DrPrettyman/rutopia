@@ -19,7 +19,7 @@ Comic library site: **Home → Library → Series → Comic reader**. Next.js 16
 | `library` | Homepage button (e.g. "Superhero comics") | title, slug, icon, colour, order |
 | `series` | Icon inside a library (e.g. "Jellyman") | title, slug, library →, icon, order |
 | `comic` | One readable comic | title, slug, series →, issueNumber, date, cover (optional; falls back to page 1), **pages** |
-| `message` | Bulletin message on the homepage (newest 3, pinned one first) and `/bulletin` | body, date, urgent, pinned (only one) |
+| `message` | Bulletin message on the homepage (newest 3, pinned one first) and `/bulletins` | body, date, urgent, pinned (only one) |
 
 `pages` is an ordered array of **Page (scan)** (image + alt + optional transcript) and **Video** (file + optional poster + caption) items.
 

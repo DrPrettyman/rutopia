@@ -32,12 +32,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 className="size-5 bg-[url(/title/R.webp)] bg-no-repeat"
                 style={{ backgroundSize: "3700% 100%" }}
               />
+              Home
             </Link>
             <Link href="/libraries" className="mac-menu-item">
               Libraries
             </Link>
-            <Link href="/bulletin" className="mac-menu-item">
-              Bulletin
+            <Link href="/bulletins" className="mac-menu-item">
+              Bulletins
             </Link>
           </nav>
           <div id="menubar-title" className="flex min-w-0 items-center justify-center px-2" />

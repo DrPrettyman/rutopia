@@ -14,8 +14,8 @@ export const library = defineType({
       options: { source: "title", maxLength: 64 },
       validation: (r) =>
         r.required().custom((slug) =>
-          // These addresses are pages of the site itself.
-          ["bulletin", "libraries", "studio", "api"].includes(slug?.current ?? "") ? "That address is reserved. Pick another." : true,
+          // These addresses are pages of the site itself (/bulletin redirects to /bulletins).
+          ["bulletins", "bulletin", "libraries", "studio", "api"].includes(slug?.current ?? "") ? "That address is reserved. Pick another." : true,
         ),
     }),
     defineField({ name: "description", type: "text", rows: 2 }),

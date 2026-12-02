@@ -1,7 +1,7 @@
 import type { StructureResolver } from "sanity/structure";
 import { BellIcon } from "@sanity/icons/Bell";
 
-/** Studio sidebar: Libraries → Series → Comics, browsing comics by series, then the bulletin messages. */
+/** Studio sidebar: Libraries → Series → Comics, browsing comics by series, then the bulletins. */
 export const structure: StructureResolver = (S) =>
   S.list()
     .title("Rutopia")
@@ -24,13 +24,13 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("comic").title("All comics"),
       S.divider(),
       S.listItem()
-        .id("bulletin")
-        .title("Bulletin")
+        .id("bulletins")
+        .title("Bulletins")
         .icon(BellIcon)
         .schemaType("message")
         .child(
           S.documentTypeList("message")
-            .id("bulletin-messages")
+            .id("bulletins-messages")
             .title("Bulletin messages")
             .defaultOrdering([{ field: "date", direction: "desc" }])
             .initialValueTemplates([S.initialValueTemplateItem("message")]),

@@ -40,7 +40,7 @@ export default async function HomePage() {
                   ))}
                   {(home?.total ?? 0) > messages.length && (
                     <div className="text-right">
-                      <Link href="/bulletin" className="mac-button inline-block px-4 py-1">
+                      <Link href="/bulletins" className="mac-button inline-block px-4 py-1">
                         More ›
                       </Link>
                     </div>

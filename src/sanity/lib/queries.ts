@@ -83,7 +83,7 @@ export const homeMessagesQuery = defineQuery(`{
   "total": count(*[_type == "message"])
 }`);
 
-/** Bulletin page: every message, newest first (the page moves the pinned one to the top). */
+/** Bulletins page: every message, newest first (the page moves the pinned one to the top). */
 export const allMessagesQuery = defineQuery(`
   *[_type == "message"] | order(date desc, _createdAt desc) ${message}
 `);
