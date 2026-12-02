@@ -1,9 +1,11 @@
+import { BellIcon } from "@sanity/icons";
 import { defineField, defineType } from "sanity";
 
 export const message = defineType({
   name: "message",
-  title: "Message",
+  title: "Bulletin message",
   type: "document",
+  icon: BellIcon,
   description: "A bulletin message. The newest three (or the pinned one plus the newest two) show on the homepage.",
   fields: [
     defineField({

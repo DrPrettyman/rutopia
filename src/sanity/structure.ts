@@ -1,4 +1,5 @@
 import type { StructureResolver } from "sanity/structure";
+import { BellIcon } from "@sanity/icons";
 
 /** Studio sidebar: Libraries → Series → Comics, browsing comics by series, then the bulletin messages. */
 export const structure: StructureResolver = (S) =>
@@ -23,11 +24,15 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("comic").title("All comics"),
       S.divider(),
       S.listItem()
+        .id("bulletin")
         .title("Bulletin")
+        .icon(BellIcon)
         .schemaType("message")
         .child(
           S.documentTypeList("message")
+            .id("bulletin-messages")
             .title("Bulletin messages")
-            .defaultOrdering([{ field: "date", direction: "desc" }]),
+            .defaultOrdering([{ field: "date", direction: "desc" }])
+            .initialValueTemplates([S.initialValueTemplateItem("message")]),
         ),
     ]);
